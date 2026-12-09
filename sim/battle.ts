@@ -2783,6 +2783,7 @@ export class Battle {
 			}
 			break;
 		case 'revivalblessing':
+			action.pokemon.switchFlag = false;
 			action.pokemon.side.pokemonLeft++;
 			if (action.target.position < action.pokemon.side.active.length) {
 				this.queue.addChoice({

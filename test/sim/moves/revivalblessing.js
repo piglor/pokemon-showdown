@@ -120,4 +120,26 @@ describe('Revival Blessing', () => {
 		const wynaut = battle.p1.pokemon.find(pokemon => pokemon.species.id === 'wynaut');
 		assert.false(wynaut.fainted);
 	});
+
+	it(`should not allow passing the revive after a failed choice that picked a revive target`, () => {
+		battle = common.createBattle({ gameType: 'doubles' }, [[
+			{ species: 'pawmot', moves: ['protect', 'revivalblessing'] },
+			{ species: 'wynaut', moves: ['memento'] },
+			{ species: 'audino', moves: ['protect'] },
+			{ species: 'furfrou', moves: ['protect'] },
+		], [
+			{ species: 'snorlax', moves: ['splash'] },
+			{ species: 'gogoat', moves: ['splash'] },
+		]]);
+		battle.makeChoices('move 1, move 1 1', 'move 1, move 1'); // Wynaut uses Memento and faints
+		battle.makeChoices('pass, switch 3', ''); // Audino replaces it
+		battle.makeChoices('move 2, move 1', 'move 1, move 1'); // Pawmot uses Revival Blessing
+		assert.throws(() => battle.choose('p1', 'pass, pass'), /Can't pass/);
+		// The revive target is parsed, then the second half fails
+		assert.throws(() => battle.choose('p1', 'switch 3, move 1'), /switch response/);
+		assert.throws(() => battle.choose('p1', 'pass, pass'), /Can't pass/, "pass must still be refused");
+		assert.equal(battle.requestState, 'switch');
+		battle.makeChoices('switch wynaut', '');
+		assert.false(battle.p1.pokemon.find(pokemon => pokemon.species.id === 'wynaut').fainted);
+	});
 });

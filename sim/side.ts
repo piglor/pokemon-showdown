@@ -968,7 +968,8 @@ export class Side {
 			}
 			// Should always subtract, but stop at 0 to prevent errors.
 			this.choice.forcedSwitchesLeft = this.battle.clampIntRange(this.choice.forcedSwitchesLeft - 1, 0);
-			pokemon.switchFlag = false;
+			// switchFlag is cleared when the action runs (Battle#runAction), so a choice that fails later
+			// cannot leave the slot without it
 			this.choice.actions.push({
 				choice: 'revivalblessing',
 				pokemon,
